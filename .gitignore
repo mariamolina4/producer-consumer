@@ -1,0 +1,15 @@
+# Build artifacts
+build/
+*.o
+*.exe
+
+# Debug files
+*.dSYM/
+
+# VS Code
+.vscode/.browse.VC.db*
+.vscode/ipch/
+
+# Temporary files
+*.tmp
+*.log
