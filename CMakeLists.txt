@@ -19,9 +19,17 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+find_package(Threads REQUIRED)
+
 # Production library
 add_library(ring_buffer
     src/ring_buffer.c
+    src/producer_consumer.c
+)
+
+target_link_libraries(ring_buffer
+    PUBLIC
+        Threads::Threads
 )
 
 target_include_directories(ring_buffer
@@ -42,6 +50,7 @@ FetchContent_MakeAvailable(googletest)
 # Unit tests
 enable_testing()
 
+# Ring buffer tests
 add_executable(test_ring_buffer
     tests/fixtures/ring_buffer_fixture.cpp
     tests/test_ring_buffer_init.cpp
@@ -61,6 +70,24 @@ target_link_libraries(test_ring_buffer
         GTest::gtest_main
 )
 
+# Producer-consumer tests
+add_executable(test_producer_consumer
+    tests/fixtures/producer_consumer_fixture.cpp
+    tests/test_producer_consumer.cpp
+)
+
+target_include_directories(test_producer_consumer
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/tests/fixtures
+)
+
+target_link_libraries(test_producer_consumer
+    PRIVATE
+        ring_buffer
+        GTest::gtest_main
+)
+
 include(GoogleTest)
 
 gtest_discover_tests(test_ring_buffer)
+gtest_discover_tests(test_producer_consumer)
