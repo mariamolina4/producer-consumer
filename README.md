@@ -1,3 +1,4 @@
+
 # Producer-Consumer
 
 A thread-safe producer-consumer library implemented in C17 using a circular buffer and POSIX threads.
@@ -71,6 +72,7 @@ cmake --build build --parallel
 GoogleTest is retrieved automatically through CMake FetchContent during configuration.
 
 The build generates:
+
 - `ring_buffer`: static library containing the circular buffer and producer-consumer implementations.
 - `test_ring_buffer`: circular buffer unit tests.
 - `test_producer_consumer`: producer-consumer unit and concurrency tests.
