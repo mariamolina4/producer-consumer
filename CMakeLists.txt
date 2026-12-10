@@ -19,6 +19,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Dependencies
 find_package(Threads REQUIRED)
 
 # Production library
@@ -27,14 +28,16 @@ add_library(ring_buffer
     src/producer_consumer.c
 )
 
-target_link_libraries(ring_buffer
-    PUBLIC
-        Threads::Threads
-)
+add_library(producer_consumer::ring_buffer ALIAS ring_buffer)
 
 target_include_directories(ring_buffer
     PUBLIC
         ${PROJECT_SOURCE_DIR}/include
+)
+
+target_link_libraries(ring_buffer
+    PUBLIC
+        Threads::Threads
 )
 
 # GoogleTest dependency
@@ -66,7 +69,7 @@ target_include_directories(test_ring_buffer
 
 target_link_libraries(test_ring_buffer
     PRIVATE
-        ring_buffer
+        producer_consumer::ring_buffer
         GTest::gtest_main
 )
 
@@ -83,10 +86,28 @@ target_include_directories(test_producer_consumer
 
 target_link_libraries(test_producer_consumer
     PRIVATE
-        ring_buffer
+        producer_consumer::ring_buffer
         GTest::gtest_main
 )
 
+# Compiler warnings
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(ring_buffer PRIVATE
+        -Wall -Wextra -Wpedantic
+    )
+endif()
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_ring_buffer PRIVATE
+        -Wall -Wextra -Wpedantic
+    )
+
+    target_compile_options(test_producer_consumer PRIVATE
+        -Wall -Wextra -Wpedantic
+    )
+endif()
+
+# Test discovery
 include(GoogleTest)
 
 gtest_discover_tests(test_ring_buffer)

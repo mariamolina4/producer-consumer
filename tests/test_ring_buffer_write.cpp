@@ -1,5 +1,6 @@
 #include "ring_buffer_fixture.h"
 #include <cstring>
+#include <vector>
 
 /**
  * Tests writing a single byte to the ring buffer.
@@ -63,17 +64,18 @@ TEST_F(RingBufferTest, WriteUntilFull)
  */
 TEST_F(RingBufferTest, WriteWhenFull)
 {
-    uint8_t original_data[ring_buffer_capacity(&rb)];
+    size_t capacity = ring_buffer_capacity(&rb);
+    std::vector<uint8_t> original_data(capacity);
 
     for (uint8_t i = 0; i < ring_buffer_capacity(&rb); ++i)
     {
         ASSERT_TRUE(ring_buffer_write(&rb, i));
     }
 
-    std::memcpy(original_data, rb.data, sizeof(rb.data));
+    std::memcpy(original_data.data(), rb.data, capacity);
     
     EXPECT_FALSE(ring_buffer_write(&rb, 42));
-    EXPECT_EQ(std::memcmp(rb.data, original_data, sizeof(rb.data)), 0);
+    EXPECT_EQ(std::memcmp(rb.data, original_data.data(), capacity), 0);
     EXPECT_EQ(rb.head, ring_buffer_capacity(&rb));
     EXPECT_EQ(rb.tail, 0);
     EXPECT_EQ(ring_buffer_size(&rb), ring_buffer_capacity(&rb));
